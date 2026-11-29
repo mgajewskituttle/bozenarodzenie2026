@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Święta 2026 🎄</title>
+<style>
+  :root {
+    --green: #1f4d3a;
+    --red: #b3261e;
+    --cream: #fbf7f0;
+    --gold: #c9a227;
+    --ink: #222;
+    --muted: #666;
+    --card: #fff;
+    --line: #e6dfd0;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  h1 { color: var(--green); font-size: 2rem; margin: 8px 0 4px; font-family: "Playfair Display", Georgia, serif; }
+  h2 { color: var(--green); font-size: 1.3rem; margin: 0 0 12px; }
+  h3 { color: var(--green); font-size: 1.1rem; margin: 0; }
+  .subtitle { color: var(--muted); margin: 0 0 20px; }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    padding: 16px;
+    margin-bottom: 16px;
+    border-top: 4px solid var(--gold);
+  }
+  .events { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  .events .card { margin-bottom: 0; }
+  @media (min-width: 720px) { .events { grid-template-columns: 1fr 1fr; } }
+  .event p { margin: 4px 0; }
+  .event .count { margin-top: 10px; font-weight: 600; color: var(--red); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 18px;
+    border: 0; border-radius: 10px;
+    background: var(--green); color: #fff;
+    font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); }
+  .btn.small { min-height: 44px; padding: 0 14px; font-size: .9rem; }
+  .btn.danger { background: #fff; color: var(--red); border: 2px solid var(--red); }
+  .event .btn { margin-top: 8px; }
+  label, legend { display: block; font-weight: 600; margin: 14px 0 6px; padding: 0; }
+  input[type=text], input[type=number], textarea {
+    width: 100%; min-height: 44px; padding: 10px 12px;
+    font: inherit; font-size: 16px;
+    border: 2px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--green); }
+  textarea { resize: vertical; min-height: 70px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .days input { position: absolute; opacity: 0; pointer-events: none; }
+  .days label {
+    margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 6px; font-weight: 600; font-size: .95rem;
+    border: 2px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer;
+  }
+  .days input:checked + label { background: var(--green); border-color: var(--green); color: #fff; }
+  .days input:focus-visible + label { outline: 3px solid var(--gold); }
+  .form-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .form-actions .btn { flex: 1 1 140px; }
+  #saveBtn { flex: 2 1 200px; }
+  .msg { margin-top: 12px; font-weight: 600; min-height: 1.2em; }
+  .msg.ok { color: var(--green); }
+  .msg.err { color: var(--red); }
+  .hidden { display: none !important; }
+  .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .total { font-weight: 600; color: var(--red); }
+  .entry { padding: 12px 0; border-top: 1px solid var(--line); }
+  .entry:first-of-type { border-top: 0; }
+  .entry .name { font-weight: 700; overflow-wrap: anywhere; }
+  .entry .meta { overflow-wrap: anywhere; }
+  .entry .note { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+  .badge { display: inline-block; background: var(--gold); color: #fff; font-size: .72rem; font-weight: 700; border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+  .entry .actions { display: flex; gap: 8px; margin-top: 6px; }
+  .empty, .loading { color: var(--muted); }
+  ul.bring { margin: 0; padding-left: 20px; }
+  ul.bring li { overflow-wrap: anywhere; margin: 2px 0; }
+  footer { text-align: center; color: var(--muted); padding: 8px 0 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Święta 2026 🎄</h1>
+    <p class="subtitle">Wpisz się, żebyśmy wiedzieli, ile nakryć szykować</p>
+  </header>
+
+  <section class="events" id="events"></section>
+
+  <section class="card" id="formCard" style="margin-top:16px">
+    <h2 id="formTitle">Wpisz się</h2>
+    <form id="form" novalidate>
+      <label for="name">Kto przychodzi?</label>
+      <input type="text" id="name" maxlength="80" placeholder="np. Mateusz i Martyna" autocomplete="off">
+
+      <label for="count">Ile osób?</label>
+      <input type="number" id="count" min="1" max="20" value="1" inputmode="numeric">
+
+      <fieldset>
+        <legend>Kiedy będziecie?</legend>
+        <div class="days">
+          <input type="radio" name="days" id="d-w" value="wigilia"><label for="d-w">Tylko Wigilia</label>
+          <input type="radio" name="days" id="d-s" value="swieta"><label for="d-s">Tylko 25.12</label>
+          <input type="radio" name="days" id="d-b" value="both"><label for="d-b">Oba dni</label>
+        </div>
+      </fieldset>
+
+      <div id="bringW" class="hidden">
+        <label for="bringsWigilia">Co przynosisz na Wigilię?</label>
+        <textarea id="bringsWigilia" maxlength="300"></textarea>
+      </div>
+      <div id="bringS" class="hidden">
+        <label for="bringsSwieta">Co przynosisz na 25.12?</label>
+        <textarea id="bringsSwieta" maxlength="300"></textarea>
+      </div>
+
+      <label for="note">Uwagi (opcjonalnie)</label>
+      <textarea id="note" maxlength="300" placeholder="np. będziemy ok. 18:30, alergie"></textarea>
+
+      <div class="form-actions">
+        <button type="submit" class="btn" id="saveBtn">Zapisz</button>
+        <button type="button" class="btn secondary hidden" id="cancelBtn">Anuluj</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="lists">
+    <div class="card loading">Ładuję listę…</div>
+  </section>
+
+  <footer>Masz pytania? Zadzwoń do Mateusza</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var cfg = window.APP_CONFIG;
+  var EVENTS = cfg.events;
+  var DAYS = [
+    { key: "wigilia", bringsField: "brings_wigilia", short: "Wigilia" },
+    { key: "swieta", bringsField: "brings_swieta", short: "25.12" }
+  ];
+  var client = null;
+  try {
+    client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  } catch (e) { client = null; }
+
+  var rows = [];
+  var editingId = null;
+  var MINE_KEY = "swieta2026_mine";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function getMine() {
+    try { return JSON.parse(localStorage.getItem(MINE_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function addMine(id) {
+    try {
+      var m = getMine(); m.push(id);
+      localStorage.setItem(MINE_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  function showMsg(text, kind) {
+    var el = $("msg");
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  /* ---------- Karty wydarzeń ---------- */
+  function renderEvents() {
+    $("events").innerHTML = DAYS.map(function (d) {
+      var ev = EVENTS[d.key];
+      return '<article class="card event">' +
+        '<h2>' + escapeHtml(ev.title) + '</h2>' +
+        '<p>📅 ' + escapeHtml(ev.date) + '</p>' +
+        '<p>🕒 ' + escapeHtml(ev.time) + '</p>' +
+        '<p>📍 ' + escapeHtml(ev.place) + '</p>' +
+        '<p>' + escapeHtml(ev.address) + '</p>' +
+        '<a class="btn secondary" href="' + escapeHtml(ev.mapsUrl) + '" target="_blank" rel="noopener">Pokaż na mapie</a>' +
+        '<p class="count" id="count-' + d.key + '">Będzie: …</p>' +
+      '</article>';
+    }).join("");
+  }
+
+  function peopleWord(n) {
+    if (n === 1) return "osoba";
+    var last = n % 10, lastTwo = n % 100;
+    if (last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return "osoby";
+    return "osób";
+  }
+
+  /* ---------- Lista ---------- */
+  function render() {
+    var mine = getMine();
+    var html = DAYS.map(function (d) {
+      var list = rows.filter(function (r) { return r[d.key]; });
+      var total = list.reduce(function (s, r) { return s + (r.people_count || 0); }, 0);
+      var countEl = $("count-" + d.key);
+      if (countEl) countEl.textContent = "Będzie: " + total + " " + peopleWord(total);
+
+      var entries = list.length ? list.map(function (r) {
+        var brings = r[d.bringsField];
+        return '<div class="entry">' +
+          '<div class="name">' + escapeHtml(r.name) + ' (' + r.people_count + ' os.)' +
+            (mine.indexOf(r.id) !== -1 ? '<span class="badge">Twój wpis</span>' : '') + '</div>' +
+          '<div class="meta">Przynosi: ' + (brings ? escapeHtml(brings) : '—') + '</div>' +
+          (r.note ? '<div class="note">' + escapeHtml(r.note) + '</div>' : '') +
+          '<div class="actions">' +
+            '<button type="button" class="btn secondary small" data-act="edit" data-id="' + escapeHtml(r.id) + '">Edytuj</button>' +
+            '<button type="button" class="btn danger small" data-act="del" data-id="' + escapeHtml(r.id) + '">Usuń</button>' +
+          '</div></div>';
+      }).join("") : '<p class="empty">Nikt się jeszcze nie wpisał.</p>';
+
+      var bringers = list.filter(function (r) { return (r[d.bringsField] || "").trim(); });
+      var summary = bringers.length
+        ? '<h3 style="margin-top:16px">Co kto przynosi</h3><ul class="bring">' +
+          bringers.map(function (r) {
+            return '<li>' + escapeHtml(r[d.bringsField].trim()) + ' – ' + escapeHtml(r.name) + '</li>';
+          }).join("") + '</ul>'
+        : '';
+
+      return '<section class="card">' +
+        '<div class="day-head"><h2 style="margin:0">' + escapeHtml(EVENTS[d.key].title) + ' – lista</h2>' +
+        '<span class="total">Razem: ' + total + ' ' + peopleWord(total) + '</span></div>' +
+        entries + summary + '</section>';
+    }).join("");
+    $("lists").innerHTML = html;
+  }
+
+  async function loadAll() {
+    if (!client) {
+      $("lists").innerHTML = '<div class="card"><p class="msg err">Nie udało się wczytać listy – brak konfiguracji bazy danych.</p></div>';
+      return;
+    }
+    var res = await client.from("attendees").select("*").order("created_at", { ascending: true });
+    if (res.error) {
+      if (!rows.length) {
+        $("lists").innerHTML = '<div class="card"><p class="msg err">Nie udało się wczytać listy. Spróbuj odświeżyć stronę.</p></div>';
+      }
+      return;
+    }
+    rows = res.data || [];
+    render();
+  }
+
+  /* ---------- Formularz ---------- */
+  function selectedMode() {
+    var el = document.querySelector('input[name="days"]:checked');
+    return el ? el.value : null;
+  }
+  function updateBringVisibility() {
+    var m = selectedMode();
+    var w = m === "wigilia" || m === "both";
+    var s = m === "swieta" || m === "both";
+    $("bringW").classList.toggle("hidden", !w);
+    $("bringS").classList.toggle("hidden", !s);
+    if (!w) $("bringsWigilia").value = "";
+    if (!s) $("bringsSwieta").value = "";
+  }
+  document.querySelectorAll('input[name="days"]').forEach(function (r) {
+    r.addEventListener("change", updateBringVisibility);
+  });
+
+  function resetForm() {
+    editingId = null;
+    $("form").reset();
+    $("count").value = 1;
+    updateBringVisibility();
+    $("formTitle").textContent = "Wpisz się";
+    $("saveBtn").textContent = "Zapisz";
+    $("cancelBtn").classList.add("hidden");
+  }
+
+  function startEdit(id) {
+    var r = rows.find(function (x) { return x.id === id; });
+    if (!r) return;
+    editingId = id;
+    $("name").value = r.name;
+    $("count").value = r.people_count;
+    var mode = r.wigilia && r.swieta ? "both" : (r.wigilia ? "wigilia" : "swieta");
+    document.querySelector('input[name="days"][value="' + mode + '"]').checked = true;
+    updateBringVisibility();
+    $("bringsWigilia").value = r.brings_wigilia || "";
+    $("bringsSwieta").value = r.brings_swieta || "";
+    $("note").value = r.note || "";
+    $("formTitle").textContent = "Edytuj wpis";
+    $("saveBtn").textContent = "Zapisz zmiany";
+    $("cancelBtn").classList.remove("hidden");
+    showMsg("");
+    $("formCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("cancelBtn").addEventListener("click", function () { resetForm(); showMsg(""); });
+
+  $("form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var name = $("name").value.trim();
+    var mode = selectedMode();
+    var count = parseInt($("count").value, 10);
+    if (!name) { showMsg("Wpisz, kto przychodzi.", "err"); $("name").focus(); return; }
+    if (!count || count < 1 || count > 20) { showMsg("Liczba osób musi być od 1 do 20.", "err"); return; }
+    if (!mode) { showMsg("Wybierz, kiedy będziecie.", "err"); return; }
+    if (!client) { showMsg("Nie udało się zapisać, spróbuj ponownie", "err"); return; }
+
+    var w = mode === "wigilia" || mode === "both";
+    var s = mode === "swieta" || mode === "both";
+    var payload = {
+      name: name,
+      people_count: count,
+      wigilia: w,
+      swieta: s,
+      brings_wigilia: w ? ($("bringsWigilia").value.trim() || null) : null,
+      brings_swieta: s ? ($("bringsSwieta").value.trim() || null) : null,
+      note: $("note").value.trim() || null
+    };
+
+    var btn = $("saveBtn");
+    btn.disabled = true;
+    showMsg("");
+    try {
+      var res;
+      if (editingId) {
+        payload.updated_at = new Date().toISOString();
+        res = await client.from("attendees").update(payload).eq("id", editingId);
+      } else {
+        res = await client.from("attendees").insert(payload).select("id").single();
+      }
+      if (res.error) throw res.error;
+      if (!editingId && res.data && res.data.id) addMine(res.data.id);
+      resetForm();
+      await loadAll();
+      showMsg("Zapisano! 🎉", "ok");
+    } catch (err) {
+      showMsg("Nie udało się zapisać, spróbuj ponownie", "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("lists").addEventListener("click", async function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (!b) return;
+    var id = b.getAttribute("data-id");
+    if (b.getAttribute("data-act") === "edit") { startEdit(id); return; }
+    var r = rows.find(function (x) { return x.id === id; });
+    if (!r) return;
+    if (!confirm("Usunąć wpis „" + r.name + "”?")) return;
+    b.disabled = true;
+    try {
+      var res = await client.from("attendees").delete().eq("id", id);
+      if (res.error) throw res.error;
+      if (editingId === id) resetForm();
+      await loadAll();
+    } catch (err) {
+      b.disabled = false;
+      alert("Nie udało się usunąć, spróbuj ponownie");
+    }
+  });
+
+  renderEvents();
+  loadAll();
+  setInterval(loadAll, 30000);
+})();
+</script>
+</body>
+</html>
