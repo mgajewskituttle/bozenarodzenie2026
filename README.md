@@ -1,6 +1,6 @@
 # Święta 2026 – lista obecności rodziny
 
-Prosta strona (jeden `index.html`, bez buildu) + Supabase jako baza. Adres docelowy: https://bozenarodzenie2026.koleczkowo.pl
+Prosta strona (jeden `index.html`, bez buildu) + Supabase jako baza. Adres docelowy: https://bozenarodzenie2026.koleczkowo.com
 
 ## Konfiguracja
 
@@ -13,14 +13,14 @@ Prosta strona (jeden `index.html`, bez buildu) + Supabase jako baza. Adres docel
 
 1. Wypchnij repo na GitHub (może być publiczne – anon key Supabase jest z założenia publiczny; prywatne repo z Pages wymaga płatnego planu).
 2. Repo → Settings → Pages → Source: „Deploy from a branch”, branch `main`, folder `/`.
-3. W polu **Custom domain** wpisz `bozenarodzenie2026.koleczkowo.pl` (plik `CNAME` w repo już to ustawia).
-4. U operatora DNS domeny `koleczkowo.pl` dodaj rekord: `CNAME` · nazwa `bozenarodzenie2026` · wartość `<twoj-login-github>.github.io`. Jeśli DNS jest w Cloudflare – ustaw „DNS only” (szara chmurka), żeby GitHub mógł wystawić certyfikat.
+3. W polu **Custom domain** wpisz `bozenarodzenie2026.koleczkowo.com` (plik `CNAME` w repo już to ustawia).
+4. U operatora DNS domeny `koleczkowo.com` dodaj rekord: `CNAME` · nazwa `bozenarodzenie2026` · wartość `<twoj-login-github>.github.io`. Jeśli DNS jest w Cloudflare – ustaw „DNS only” (szara chmurka), żeby GitHub mógł wystawić certyfikat.
 5. Po propagacji DNS (zwykle kilka–kilkanaście minut) zaznacz **Enforce HTTPS**.
 
-Alternatywa: Netlify → „Add new site” → import z GitHuba → Domain settings → Add custom domain `bozenarodzenie2026.koleczkowo.pl` → rekord `CNAME bozenarodzenie2026 → <nazwa-strony>.netlify.app`.
+Alternatywa: Netlify → „Add new site” → import z GitHuba → Domain settings → Add custom domain `bozenarodzenie2026.koleczkowo.com` → rekord `CNAME bozenarodzenie2026 → <nazwa-strony>.netlify.app`.
 
-Ostateczność: `python3 -m http.server` na własnym komputerze + `cloudflared tunnel` z public hostname `bozenarodzenie2026.koleczkowo.pl` → `http://localhost:8000` (komputer musi być włączony do świąt).
+Ostateczność: `python3 -m http.server` na własnym komputerze + `cloudflared tunnel` z public hostname `bozenarodzenie2026.koleczkowo.com` → `http://localhost:8000` (komputer musi być włączony do świąt).
 
 ## Na koniec
 
-Wyślij link https://bozenarodzenie2026.koleczkowo.pl rodzinie.
+Wyślij link https://bozenarodzenie2026.koleczkowo.com rodzinie.

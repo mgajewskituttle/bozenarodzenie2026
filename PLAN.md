@@ -19,7 +19,7 @@ Wymagania niefunkcjonalne: **najprostsza możliwa implementacja**, wygodna na te
 
 - **Frontend:** jeden plik `index.html` (HTML + CSS + vanilla JS w środku). Bez Reacta, bez npm, bez bundlera.
 - **Baza danych:** [Supabase](https://supabase.com) (darmowy plan) – jedna tabela, dostęp przez bibliotekę `@supabase/supabase-js` ładowaną z CDN.
-- **Hosting:** GitHub Pages (darmowy, z własną domeną i automatycznym HTTPS) pod adresem **https://bozenarodzenie2026.koleczkowo.pl**. Alternatywa równie darmowa: Netlify z tą samą domeną. Własny komputer + Cloudflare Tunnel nie jest potrzebny.
+- **Hosting:** GitHub Pages (darmowy, z własną domeną i automatycznym HTTPS) pod adresem **https://bozenarodzenie2026.koleczkowo.com**. Alternatywa równie darmowa: Netlify z tą samą domeną. Własny komputer + Cloudflare Tunnel nie jest potrzebny.
 - **Bez logowania:** link do strony jest „tajny”, wysyłany rodzinie na WhatsAppie/Messengerze. Każdy może dodawać, edytować i usuwać wpisy (rodzina – zaufanie).
 
 Struktura repo:
@@ -29,7 +29,7 @@ Struktura repo:
 /config.js         – URL i anon key Supabase + dane wydarzeń (łatwe do edycji)
 /supabase.sql      – skrypt tworzący tabelę i polityki RLS
 /README.md         – jak założyć Supabase, uruchomić lokalnie i wdrożyć
-/CNAME             – jedna linia: bozenarodzenie2026.koleczkowo.pl (dla GitHub Pages)
+/CNAME             – jedna linia: bozenarodzenie2026.koleczkowo.com (dla GitHub Pages)
 ```
 
 ## 3. Baza danych – `supabase.sql`
@@ -145,12 +145,12 @@ Sekcje od góry:
 5. Wdrożenie na GitHub Pages pod własną domeną:
    1. Wypchnij repo na GitHub (może być publiczne – anon key Supabase jest z założenia publiczny; prywatne repo z Pages wymaga płatnego planu).
    2. Repo → Settings → Pages → Source: „Deploy from a branch”, branch `main`, folder `/`.
-   3. W tym samym miejscu w polu **Custom domain** wpisz `bozenarodzenie2026.koleczkowo.pl` (plik `CNAME` w repo już to ustawia).
-   4. U operatora DNS domeny `koleczkowo.pl` dodaj rekord: `CNAME` · nazwa `bozenarodzenie2026` · wartość `<twoj-login-github>.github.io`. Jeśli DNS jest w Cloudflare – ustaw „DNS only” (szara chmurka), żeby GitHub mógł wystawić certyfikat.
+   3. W tym samym miejscu w polu **Custom domain** wpisz `bozenarodzenie2026.koleczkowo.com` (plik `CNAME` w repo już to ustawia).
+   4. U operatora DNS domeny `koleczkowo.com` dodaj rekord: `CNAME` · nazwa `bozenarodzenie2026` · wartość `<twoj-login-github>.github.io`. Jeśli DNS jest w Cloudflare – ustaw „DNS only” (szara chmurka), żeby GitHub mógł wystawić certyfikat.
    5. Po propagacji DNS (zwykle kilka–kilkanaście minut) zaznacz **Enforce HTTPS**.
-   - Alternatywa: Netlify → „Add new site” → import z GitHuba → Domain settings → Add custom domain `bozenarodzenie2026.koleczkowo.pl` → rekord `CNAME bozenarodzenie2026 → <nazwa-strony>.netlify.app`.
-   - Ostateczność (niepotrzebna, jeśli powyższe działa): `python3 -m http.server` na własnym komputerze + `cloudflared tunnel` z public hostname `bozenarodzenie2026.koleczkowo.pl` → `http://localhost:8000`; wymaga, żeby komputer był włączony do świąt.
-6. Wyślij link https://bozenarodzenie2026.koleczkowo.pl rodzinie.
+   - Alternatywa: Netlify → „Add new site” → import z GitHuba → Domain settings → Add custom domain `bozenarodzenie2026.koleczkowo.com` → rekord `CNAME bozenarodzenie2026 → <nazwa-strony>.netlify.app`.
+   - Ostateczność (niepotrzebna, jeśli powyższe działa): `python3 -m http.server` na własnym komputerze + `cloudflared tunnel` z public hostname `bozenarodzenie2026.koleczkowo.com` → `http://localhost:8000`; wymaga, żeby komputer był włączony do świąt.
+6. Wyślij link https://bozenarodzenie2026.koleczkowo.com rodzinie.
 
 ## 9. Kryteria akceptacji (do sprawdzenia przez implementującego)
 
