@@ -121,14 +121,8 @@
         </div>
       </fieldset>
 
-      <div id="bringW" class="hidden">
-        <label for="bringsWigilia">Co przynosisz na Wigilię?</label>
-        <textarea id="bringsWigilia" maxlength="300"></textarea>
-      </div>
-      <div id="bringS" class="hidden">
-        <label for="bringsSwieta">Co przynosisz na 25.12?</label>
-        <textarea id="bringsSwieta" maxlength="300"></textarea>
-      </div>
+      <label for="brings">Co możecie przynieść?</label>
+      <textarea id="brings" maxlength="300" placeholder="np. sałatka jarzynowa, ciasto"></textarea>
 
       <label for="note">Uwagi (opcjonalnie)</label>
       <textarea id="note" maxlength="300" placeholder="np. będziemy ok. 18:30, alergie"></textarea>
@@ -156,8 +150,8 @@
   var cfg = window.APP_CONFIG;
   var EVENTS = cfg.events;
   var DAYS = [
-    { key: "wigilia", bringsField: "brings_wigilia", short: "Wigilia" },
-    { key: "swieta", bringsField: "brings_swieta", short: "25.12" }
+    { key: "wigilia" },
+    { key: "swieta" }
   ];
   var client = null;
   try {
@@ -225,7 +219,7 @@
       if (countEl) countEl.textContent = "Będzie: " + total + " " + peopleWord(total);
 
       var entries = list.length ? list.map(function (r) {
-        var brings = r[d.bringsField];
+        var brings = r.brings;
         return '<div class="entry">' +
           '<div class="name">' + escapeHtml(r.name) + ' (' + r.people_count + ' os.)' +
             (mine.indexOf(r.id) !== -1 ? '<span class="badge">Twój wpis</span>' : '') + '</div>' +
@@ -237,19 +231,18 @@
           '</div></div>';
       }).join("") : '<p class="empty">Nikt się jeszcze nie wpisał.</p>';
 
-      var bringers = list.filter(function (r) { return (r[d.bringsField] || "").trim(); });
-      var summary = bringers.length
-        ? '<h3 style="margin-top:16px">Co kto przynosi</h3><ul class="bring">' +
-          bringers.map(function (r) {
-            return '<li>' + escapeHtml(r[d.bringsField].trim()) + ' – ' + escapeHtml(r.name) + '</li>';
-          }).join("") + '</ul>'
-        : '';
-
       return '<section class="card">' +
         '<div class="day-head"><h2 style="margin:0">' + escapeHtml(EVENTS[d.key].title) + ' – lista</h2>' +
         '<span class="total">Razem: ' + total + ' ' + peopleWord(total) + '</span></div>' +
-        entries + summary + '</section>';
+        entries + '</section>';
     }).join("");
+    var bringers = rows.filter(function (r) { return (r.brings || "").trim(); });
+    if (bringers.length) {
+      html += '<section class="card"><h2>Co kto przynosi</h2><ul class="bring">' +
+        bringers.map(function (r) {
+          return '<li>' + escapeHtml(r.brings.trim()) + ' – ' + escapeHtml(r.name) + '</li>';
+        }).join("") + '</ul></section>';
+    }
     $("lists").innerHTML = html;
   }
 
@@ -274,24 +267,10 @@
     var el = document.querySelector('input[name="days"]:checked');
     return el ? el.value : null;
   }
-  function updateBringVisibility() {
-    var m = selectedMode();
-    var w = m === "wigilia" || m === "both";
-    var s = m === "swieta" || m === "both";
-    $("bringW").classList.toggle("hidden", !w);
-    $("bringS").classList.toggle("hidden", !s);
-    if (!w) $("bringsWigilia").value = "";
-    if (!s) $("bringsSwieta").value = "";
-  }
-  document.querySelectorAll('input[name="days"]').forEach(function (r) {
-    r.addEventListener("change", updateBringVisibility);
-  });
-
   function resetForm() {
     editingId = null;
     $("form").reset();
     $("count").value = 1;
-    updateBringVisibility();
     $("formTitle").textContent = "Wpisz się";
     $("saveBtn").textContent = "Zapisz";
     $("cancelBtn").classList.add("hidden");
@@ -305,9 +284,7 @@
     $("count").value = r.people_count;
     var mode = r.wigilia && r.swieta ? "both" : (r.wigilia ? "wigilia" : "swieta");
     document.querySelector('input[name="days"][value="' + mode + '"]').checked = true;
-    updateBringVisibility();
-    $("bringsWigilia").value = r.brings_wigilia || "";
-    $("bringsSwieta").value = r.brings_swieta || "";
+    $("brings").value = r.brings || "";
     $("note").value = r.note || "";
     $("formTitle").textContent = "Edytuj wpis";
     $("saveBtn").textContent = "Zapisz zmiany";
@@ -335,8 +312,7 @@
       people_count: count,
       wigilia: w,
       swieta: s,
-      brings_wigilia: w ? ($("bringsWigilia").value.trim() || null) : null,
-      brings_swieta: s ? ($("bringsSwieta").value.trim() || null) : null,
+      brings: $("brings").value.trim() || null,
       note: $("note").value.trim() || null
     };
 
