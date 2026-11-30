@@ -71,7 +71,7 @@ window.APP_CONFIG = {
       title: "Wigilia",
       date: "czwartek, 24 grudnia 2026",
       time: "17:00",
-      place: "Koleczkowo – u Mateusza i Martyny",
+      place: "Koleczkowo",
       address: "ul. Przemysłowa 6, Koleczkowo",
       mapsUrl: "https://maps.google.com/?q=Przemys%C5%82owa+6,+Koleczkowo"
     },
