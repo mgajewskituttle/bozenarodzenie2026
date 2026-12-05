@@ -81,12 +81,22 @@
   .hidden { display: none !important; }
   .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .total { font-weight: 600; color: var(--red); }
-  .entry { padding: 12px 0; border-top: 1px solid var(--line); }
+  .entry { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .entry .info { flex: 1; min-width: 0; }
+  .entry .ppl { font-weight: 400; color: var(--muted); white-space: nowrap; }
   .entry:first-of-type { border-top: 0; }
   .entry .name { font-weight: 700; overflow-wrap: anywhere; }
   .entry .note { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
   .badge { display: inline-block; background: var(--gold); color: #fff; font-size: .72rem; font-weight: 700; border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
-  .entry .actions { display: flex; gap: 8px; margin-top: 6px; }
+  .entry .actions { display: flex; gap: 2px; flex-shrink: 0; }
+  .link-btn {
+    min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--green);
+    font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  }
+  .link-btn:hover, .link-btn:focus-visible { background: #eef3f0; outline: none; }
+  .link-btn.del { color: var(--muted); }
+  .link-btn.del:hover, .link-btn.del:focus-visible { background: #fbeceb; color: var(--red); }
   .empty, .loading { color: var(--muted); }
   .bring-row { padding: 12px 0; border-top: 1px solid var(--line); }
   .bring-row:first-child { border-top: 0; padding-top: 0; }
@@ -242,13 +252,13 @@
       if (countEl) countEl.textContent = "Będzie: " + total + " " + peopleWord(total);
 
       var entries = list.length ? list.map(function (r) {
-        return '<div class="entry">' +
-          '<div class="name">' + escapeHtml(r.name) + ' (' + r.people_count + ' os.)' +
+        return '<div class="entry"><div class="info">' +
+          '<div class="name">' + escapeHtml(r.name) + ' <span class="ppl">(' + r.people_count + ' os.)</span>' +
             (mine.indexOf(r.id) !== -1 ? '<span class="badge">Twój wpis</span>' : '') + '</div>' +
           (r.note ? '<div class="note">' + escapeHtml(r.note) + '</div>' : '') +
-          '<div class="actions">' +
-            '<button type="button" class="btn secondary small" data-act="edit" data-id="' + escapeHtml(r.id) + '">Edytuj</button>' +
-            '<button type="button" class="btn danger small" data-act="del" data-id="' + escapeHtml(r.id) + '">Usuń</button>' +
+          '</div><div class="actions">' +
+            '<button type="button" class="link-btn" data-act="edit" data-id="' + escapeHtml(r.id) + '">Edytuj</button>' +
+            '<button type="button" class="link-btn del" data-act="del" data-id="' + escapeHtml(r.id) + '">Usuń</button>' +
           '</div></div>';
       }).join("") : '<p class="empty">Nikt się jeszcze nie wpisał.</p>';
 
